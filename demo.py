@@ -82,6 +82,14 @@ def validate_dish_input(value) -> dict:
             ),
         }
 
+    # Запрет: ввод без букв (только цифры, пробелы, спецсимволы)
+    if not any(ch.isalpha() for ch in stripped):
+        return {
+            "ok": False,
+            "type": "no_letters",
+            "message": "Введите название блюда (должно содержать хотя бы одну букву)",
+        }
+
     return {"ok": True, "type": "ok", "value": stripped}
 
 
@@ -188,6 +196,8 @@ def generate_shopping_list(dish, people, _tone, output_format):
     if not state["ok"]:
         if state["type"] == "short":
             return f"⚠️ {state['message']}\n\n{_plain_suggestions(dish or '')}"
+        if state["type"] == "no_letters":
+            return f"⚠️ {state['message']}"
         return f"⚠️ {state['message']}"
 
     try:
@@ -229,6 +239,9 @@ def update_suggestion_box(dish_text):
         return '<div class="ok-box">✅ Можно генерировать список покупок</div>'
 
     if state["type"] == "long":
+        return f'<div class="err-box">⚠️ {html_module.escape(state["message"])}</div>'
+
+    if state["type"] == "no_letters":
         return f'<div class="err-box">⚠️ {html_module.escape(state["message"])}</div>'
 
     # short

@@ -483,6 +483,6 @@ def build_ui():
     return demo
 
 
-demo = build_ui()
-
-demo.launch()
+if __name__ == "__main__":
+    demo = build_ui()
+    demo.launch()

@@ -25,9 +25,33 @@ SHORT_DISHES = ["Щи", "Хе"]
 POPULAR_DISHES = ["Борщ", "Цезарь", "Пицца", "Карбонара", "Торт"]
 
 FOOD_CATEGORIES = {
-    "суп": ["борщ", "щи", "солянка", "укха", "рассольник", "харчо", "куриный бульон", "грибной суп"],
-    "салат": ["цезарь", "оливье", "виктория", "греческий", "винегрет", "крабовый", "цезарь с курицей"],
-    "бутерброд": ["с сыром", "с колбасой", "с авокадо", "с лососем", "с икрой", "с грибами"],
+    "суп": [
+        "борщ",
+        "щи",
+        "солянка",
+        "укха",
+        "рассольник",
+        "харчо",
+        "куриный бульон",
+        "грибной суп",
+    ],
+    "салат": [
+        "цезарь",
+        "оливье",
+        "виктория",
+        "греческий",
+        "винегрет",
+        "крабовый",
+        "цезарь с курицей",
+    ],
+    "бутерброд": [
+        "с сыром",
+        "с колбасой",
+        "с авокадо",
+        "с лососем",
+        "с икрой",
+        "с грибами",
+    ],
     "выпечка": ["пицца", "пирог", "булочка", "пирожки", "штрудель", "брецель"],
     "мясо": ["курица", "говядина", "свинина", "фарш", "стейк", "котлеты"],
     "паста": ["карбонара", "болоньезе", "каббоне", "альфредо", "пенне"],
@@ -39,6 +63,7 @@ FOOD_CATEGORIES = {
 # ---------------------------------------------------------------------------
 # Нормализация и валидация
 # ---------------------------------------------------------------------------
+
 
 def _normalize(value: str) -> str:
     return " ".join((value or "").strip().lower().split())
@@ -97,12 +122,13 @@ def validate_dish_input(value) -> dict:
 # HTML-подсказки (кликабельные чипы)
 # ---------------------------------------------------------------------------
 
+
 def _chip_html(label: str, value: str | None = None) -> str:
     val = value if value is not None else label
     return (
         f'<button type="button" class="dish-chip" '
         f'data-dish="{html_module.escape(val, quote=True)}">'
-        f'{html_module.escape(label)}</button>'
+        f"{html_module.escape(label)}</button>"
     )
 
 
@@ -157,9 +183,7 @@ def _build_suggestions_html(dish_text: str) -> str:
             )
         parts.append(
             '<div class="sugg-section">'
-            '<div class="sugg-title">Категории</div>'
-            + "".join(cat_html)
-            + "</div>"
+            '<div class="sugg-title">Категории</div>' + "".join(cat_html) + "</div>"
         )
 
     return "".join(parts)
@@ -188,6 +212,7 @@ def _plain_suggestions(dish_text: str) -> str:
 # ---------------------------------------------------------------------------
 # Обработчики UI
 # ---------------------------------------------------------------------------
+
 
 def generate_shopping_list(dish, people, _tone, output_format):
     """Валидация + вызов API только при успешной проверке."""
@@ -248,10 +273,7 @@ def update_suggestion_box(dish_text):
     chips = _build_suggestions_html(dish_text or "")
     header = html_module.escape(state["message"])
     return (
-        '<div class="sugg-box">'
-        f'<div class="sugg-header">💡 {header}</div>'
-        f"{chips}"
-        "</div>"
+        f'<div class="sugg-box"><div class="sugg-header">💡 {header}</div>{chips}</div>'
     )
 
 
@@ -395,6 +417,7 @@ HEAD = """
 # UI
 # ---------------------------------------------------------------------------
 
+
 def build_ui():
     with gr.Blocks(head=HEAD) as demo:
         gr.Markdown("# 🍳 Генератор списка покупок")
@@ -438,10 +461,14 @@ def build_ui():
 
         # .input — срабатывает сразу, в т.ч. при вставке длинного текста
         dish_input.input(fn=update_char_count, inputs=dish_input, outputs=char_count)
-        dish_input.input(fn=update_suggestion_box, inputs=dish_input, outputs=suggestion_box)
+        dish_input.input(
+            fn=update_suggestion_box, inputs=dish_input, outputs=suggestion_box
+        )
 
         inputs = [dish_input, people_input, tone_input, format_input]
-        submit_btn.click(fn=generate_shopping_list, inputs=inputs, outputs=result_output)
+        submit_btn.click(
+            fn=generate_shopping_list, inputs=inputs, outputs=result_output
+        )
 
         gr.Examples(
             examples=[

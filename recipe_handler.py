@@ -67,6 +67,7 @@ if FOLDER_ID and not DEFAULT_MODEL.startswith("gpt://"):
 # Кастомное исключение
 # ---------------------------------------------------------------------------
 
+
 class APIError(Exception):
     """Ошибка взаимодействия с LLM API.
 
@@ -111,6 +112,7 @@ SYSTEM_PROMPT = (
 # ---------------------------------------------------------------------------
 # Формирование промпта
 # ---------------------------------------------------------------------------
+
 
 def build_recipe_prompt(
     dish: str,
@@ -157,6 +159,7 @@ def build_recipe_prompt(
 # Демо-ответ
 # ---------------------------------------------------------------------------
 
+
 def _demo_response(dish: str, people: int, output_format: str) -> str:
     """Демо-ответ, когда LLM API недоступен."""
     products = [
@@ -180,22 +183,21 @@ def _demo_response(dish: str, people: int, output_format: str) -> str:
         ]
         return (
             f"**{dish}** — {people} {pluralize_person(people)}\n\n"
-            f"**Продукты:**\n"
-            + "\n".join(f"- {p}" for p in products) + "\n\n"
+            f"**Продукты:**\n" + "\n".join(f"- {p}" for p in products) + "\n\n"
             "**Шаги приготовления:**\n"
             + "\n".join(f"{i + 1}. {s}" for i, s in enumerate(steps))
         )
     else:
         return (
             f"**{dish}** — {people} {pluralize_person(people)}\n\n"
-            f"**Продукты:**\n"
-            + "\n".join(f"- {p}" for p in products)
+            f"**Продукты:**\n" + "\n".join(f"- {p}" for p in products)
         )
 
 
 # ---------------------------------------------------------------------------
 # Вызов к LLM
 # ---------------------------------------------------------------------------
+
 
 def call_llm(prompt: str, system: str = SYSTEM_PROMPT) -> str:
     """Делает запрос к LLM через REST API с обработкой ошибок.
@@ -303,7 +305,11 @@ def call_llm(prompt: str, system: str = SYSTEM_PROMPT) -> str:
             # --- 4xx / 5xx ---
             if resp.status_code >= 400:
                 logger.error("HTTP %d — %s", resp.status_code, resp.text[:500])
-                err = _on_4xx(resp.status_code) if resp.status_code < 500 else _on_5xx(resp.status_code)
+                err = (
+                    _on_4xx(resp.status_code)
+                    if resp.status_code < 500
+                    else _on_5xx(resp.status_code)
+                )
                 if attempt < max_retries and err.retryable:
                     time.sleep(2)
                     continue
@@ -357,6 +363,7 @@ def call_llm(prompt: str, system: str = SYSTEM_PROMPT) -> str:
 # ---------------------------------------------------------------------------
 # Обработчик высокого уровня
 # ---------------------------------------------------------------------------
+
 
 def handle_recipe_api(
     dish: str,
@@ -414,6 +421,7 @@ def handle_recipe_api(
 # ---------------------------------------------------------------------------
 # Утилиты
 # ---------------------------------------------------------------------------
+
 
 def pluralize_person(n: int) -> str:
     """Возвращает склонение слова «человек» для числа ``n``."""
